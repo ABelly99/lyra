@@ -1,0 +1,12 @@
+{
+  "name": "lyra",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Mobile-first lyric presenter, animator and syncer powered by LRCLIB.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check js/*.js sw.js && node tests/token-audit.mjs"
+  }
+}

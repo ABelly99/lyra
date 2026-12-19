@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0a0d" />
+    <meta name="description" content="Synced, animated lyrics for any song, powered by LRCLIB." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lyra" />
+    <title>Lyra</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" /><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" /></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /><circle cx="19" cy="12" r="1.8" fill="currentColor" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+    </svg>
+
+    <div class="bg" id="bg" aria-hidden="true">
+      <div class="bg-art" id="bgArt"></div>
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+      <div class="shade"></div>
+    </div>
+
+    <!-- HOME -->
+    <main id="home" class="screen home">
+      <header class="home-head">
+        <h1 class="wordmark">lyra</h1>
+        <button class="icon-btn" id="openSettings" type="button" aria-label="Settings"><svg><use href="#i-gear" /></svg></button>
+      </header>
+      <p class="lede">Find a song, press play wherever you listen, and Lyra keeps the words in time.</p>
+      <form id="searchForm" class="search" role="search">
+        <label for="q" class="sr-only">Search for a song</label>
+        <svg class="search-icon" aria-hidden="true"><use href="#i-search" /></svg>
+        <input id="q" type="search" placeholder="Song, artist or a lyric" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      </form>
+      <section id="results" class="list" aria-live="polite" aria-label="Search results"></section>
+      <section id="recentWrap" class="list-wrap">
+        <h2 class="eyebrow">Recently played</h2>
+        <ul id="recent" class="list"></ul>
+      </section>
+      <section id="suggestWrap" class="suggest">
+        <h2 class="eyebrow">Try one</h2>
+        <div id="suggest" class="chips"></div>
+      </section>
+      <p class="credit">Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, the open lyrics database.</p>
+    </main>
+
+    <!-- PLAYER -->
+    <section id="player" class="screen player" hidden aria-label="Lyrics player">
+      <header class="p-top">
+        <button class="icon-btn" id="back" type="button" aria-label="Back to search"><svg><use href="#i-back" /></svg></button>
+        <div class="p-meta">
+          <div class="p-art" id="pArtWrap"><img id="pArt" alt="" /></div>
+          <div class="p-text">
+            <div class="p-title" id="pTitle"></div>
+            <div class="p-sub"><span id="pArtist"></span><span class="badge" id="pBadge"></span></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="more" type="button" aria-label="Song options"><svg><use href="#i-more" /></svg></button>
+      </header>
+
+      <div id="stage" class="stage"><div class="stage-inner"></div></div>
+      <div id="stageMsg" class="stage-msg" hidden></div>
+
+      <div class="float">
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <button id="resync" class="resync" type="button" hidden>Back to now</button>
+      </div>
+
+      <footer class="p-controls" id="controls">
+        <div class="scrub">
+          <span id="tCur" class="mono">0:00</span>
+          <input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Song position" />
+          <span id="tDur" class="mono">0:00</span>
+        </div>
+        <div class="row">
+          <button id="mic" class="ctl mic" type="button" aria-pressed="false" aria-label="Sync with microphone">
+            <svg><use href="#i-mic" /></svg>
+          </button>
+          <button id="nudgeBack" class="ctl nudge" type="button" aria-label="−0.5 seconds: lyrics are early, hold them back"><span class="mono">−0.5</span></button>
+          <button id="play" class="play" type="button" aria-label="Start">
+            <svg id="playIcon"><use href="#i-play" /></svg>
+          </button>
+          <button id="nudgeFwd" class="ctl nudge" type="button" aria-label="+0.5 seconds: lyrics are late, move them ahead"><span class="mono">+0.5</span></button>
+          <button id="tapLine" class="ctl tap" type="button" aria-label="Now: tap the moment a sung line starts"><span>Now</span></button>
+        </div>
+        <p id="hint" class="hint"></p>
+      </footer>
+    </section>
+
+    <!-- TAP-SYNC RECORDER -->
+    <section id="recorder" class="screen recorder" hidden aria-label="Tap-sync recorder">
+      <header class="r-top">
+        <button class="text-btn" id="recCancel" type="button">Cancel</button>
+        <div class="r-title">Tap-sync</div>
+        <button class="text-btn" id="recUndo" type="button" disabled>Undo</button>
+      </header>
+      <div class="r-lines">
+        <div class="r-prev" id="recPrev"></div>
+        <div class="r-cur" id="recCur"></div>
+        <div class="r-next" id="recNext"></div>
+      </div>
+      <div class="r-info"><span class="mono" id="recTime">0:00.0</span><span id="recCount"></span></div>
+      <button class="r-pad" id="recPad" type="button">Tap when the music starts</button>
+    </section>
+
+    <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <h2 id="sheetTitle" class="sheet-title"></h2>
+      <div id="sheetBody"></div>
+      <form method="dialog"><button class="sheet-close">Done</button></form>
+    </dialog>
+  </body>
+</html>
